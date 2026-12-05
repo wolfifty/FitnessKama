@@ -242,21 +242,47 @@ async function listPendingPayments(tgId, limit = 5) {
 }
 
 // Ручное снятие доступа (возврат, ошибочная выдача).
+// Ставит «зарубку» revoked:<tg_id>: платежи, созданные до неё, доступ больше не открывают.
+// Иначе старый успешный платёж при следующем открытии приложения выдал бы доступ заново.
 async function revokeAccess(tgId) {
+  const revokedAt = new Date().toISOString()
+
   if (useUpstash()) {
     await redis('DEL', accessKey(tgId))
-    return true
+    await redis('DEL', pendingKey(tgId))
+    await redis('SET', `revoked:${tgId}`, revokedAt)
+    return { revokedAt }
   }
 
   if (useSupabase()) {
     await supabase(`access?tg_id=eq.${encodeURIComponent(tgId)}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
-    return true
+    await supabase('revoked?on_conflict=tg_id', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify([{ tg_id: Number(tgId), revoked_at: revokedAt }])
+    })
+    return { revokedAt }
   }
 
   const data = readFile()
   delete data.access[String(tgId)]
+  data.revoked = data.revoked || {}
+  data.revoked[String(tgId)] = revokedAt
   writeFile(data)
-  return true
+  return { revokedAt }
+}
+
+// Когда доступ был снят вручную (ISO-строка) или null.
+async function getRevokedAt(tgId) {
+  if (useUpstash()) return (await redis('GET', `revoked:${tgId}`)) || null
+
+  if (useSupabase()) {
+    const rows = await supabase(`revoked?tg_id=eq.${encodeURIComponent(tgId)}&select=revoked_at&limit=1`)
+    return rows && rows[0] ? rows[0].revoked_at : null
+  }
+
+  const data = readFile()
+  return (data.revoked && data.revoked[String(tgId)]) || null
 }
 
 function driver() {
@@ -265,4 +291,4 @@ function driver() {
   return 'file'
 }
 
-module.exports = { getAccess, grantAccess, revokeAccess, savePayment, getPayment, setPaymentStatus, listPendingPayments, driver }
+module.exports = { getAccess, grantAccess, revokeAccess, getRevokedAt, savePayment, getPayment, setPaymentStatus, listPendingPayments, driver }

@@ -24,12 +24,27 @@ async function grantFromPayment(payment) {
     return null
   }
 
-  return store.grantAccess({
+  // Если доступ снимали вручную (возврат), платежи, созданные до этого, больше не работают.
+  const revokedAt = await store.getRevokedAt(tgId)
+  if (revokedAt) {
+    const createdAt = payment.created_at || payment.captured_at
+    if (!createdAt || new Date(createdAt).getTime() <= new Date(revokedAt).getTime()) {
+      console.warn('Платёж создан до снятия доступа, пропускаем:', payment.id)
+      return null
+    }
+  }
+
+  const record = await store.grantAccess({
     tgId,
     paymentId: payment.id,
     amount: value.toFixed(2),
     paidAt: payment.captured_at || new Date().toISOString()
   })
+
+  // Чтобы платёж больше не считался «ожидающим проверки» и не выдавал доступ повторно.
+  await store.setPaymentStatus(payment.id, 'succeeded').catch(() => {})
+
+  return record
 }
 
 module.exports = { grantFromPayment, priceRub }
