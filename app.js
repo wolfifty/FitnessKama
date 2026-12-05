@@ -71,11 +71,14 @@ let modalCaseIndex = 0;
 let modalImageIndex = 0;
 
 function show(id){
-  if (id === 'materials' && !accessState.paid) {
+  // Кнопка «Мини продукт» остаётся на месте всегда, меняется только её содержимое:
+  // до оплаты — программа и тариф, после оплаты — уроки.
+  if (id === 'mini') {
+    if (accessState.paid) id = 'materials';
+  } else if (id === 'materials' && !accessState.paid) {
     id = 'mini';
     setPayStatus('Уроки открываются после оплаты.');
   }
-  if (id === 'mini' && accessState.paid) id = 'home';
   closeCaseModal();
   document.querySelectorAll('.lesson-video').forEach(video => video.pause());
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -347,11 +350,6 @@ function applyAccess(paid){
   accessState.paid = Boolean(paid);
   document.body.classList.toggle('has-access', accessState.paid);
 
-  const miniBtn = document.getElementById('miniBtn');
-  const lessonsBtn = document.getElementById('lessonsBtn');
-  if (miniBtn) miniBtn.hidden = accessState.paid;
-  if (lessonsBtn) lessonsBtn.hidden = !accessState.paid;
-
   // Видео получают адреса только после подтверждённой оплаты.
   document.querySelectorAll('.lesson-video').forEach((video) => {
     const src = video.dataset.src;
@@ -363,6 +361,12 @@ function applyAccess(paid){
       video.load();
     }
   });
+
+  // Если пользователь уже на странице программы, а доступ открыт — показываем уроки.
+  const miniPage = document.getElementById('mini');
+  if (accessState.paid && miniPage && miniPage.classList.contains('active')) {
+    show('materials');
+  }
 }
 
 async function checkAccess(orderId){

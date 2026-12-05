@@ -31,12 +31,29 @@ function validateTelegramInitData(initData, botToken) {
   }
 }
 
+// Токенов может быть несколько: пока mini app открывается из одного бота, но
+// при переезде на основной бот можно указать оба и не ломать тех, кто уже в приложении.
+function botTokens() {
+  const tokens = []
+  const list = process.env.TELEGRAM_BOT_TOKENS
+  if (list) {
+    for (const item of list.split(',')) {
+      const value = item.trim()
+      if (value) tokens.push(value)
+    }
+  }
+  if (process.env.TELEGRAM_BOT_TOKEN) tokens.push(process.env.TELEGRAM_BOT_TOKEN.trim())
+  return [...new Set(tokens)]
+}
+
 // Возвращает { id, name, dev } или null.
 // В дев-режиме (ALLOW_DEV_AUTH=1) разрешён вход по devTgId — только для локальных тестов.
 function resolveUser(body) {
-  const token = process.env.TELEGRAM_BOT_TOKEN
-  const user = validateTelegramInitData(body && body.initData, token)
-  if (user) return { id: Number(user.id), name: user.username || user.first_name || null, dev: false }
+  const initData = body && body.initData
+  for (const token of botTokens()) {
+    const user = validateTelegramInitData(initData, token)
+    if (user) return { id: Number(user.id), name: user.username || user.first_name || null, dev: false }
+  }
 
   if (process.env.ALLOW_DEV_AUTH === '1') {
     const devId = Number(body && body.devTgId)
