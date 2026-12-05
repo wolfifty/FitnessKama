@@ -8,7 +8,7 @@
 const { resolveUser } = require('./_lib/telegram')
 const yookassa = require('./_lib/yookassa')
 const store = require('./_lib/store')
-const { grantFromPayment } = require('./_lib/grant')
+const { grantFromPayment, priceRub } = require('./_lib/grant')
 
 async function tryOrders(tgId, orderId) {
   const ids = []
@@ -60,7 +60,8 @@ module.exports = async function handler(req, res) {
       ok: true,
       paid: Boolean(access),
       paidAt: access ? access.paidAt : null,
-      paymentId: access ? access.paymentId : null
+      paymentId: access ? access.paymentId : null,
+      price: priceRub()
     })
   } catch (error) {
     console.error('Ошибка проверки доступа:', error.message)

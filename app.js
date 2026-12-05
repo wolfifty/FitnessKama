@@ -373,7 +373,21 @@ async function checkAccess(orderId){
   const data = await apiPost('./api/access', orderId ? { orderId } : undefined).catch(() => null);
   accessState.ready = true;
   applyAccess(Boolean(data && data.paid));
+  if (data && data.price) applyPrice(data.price);
   return data;
+}
+
+// Цена берётся с сервера, чтобы кнопка всегда совпадала с реальной суммой списания.
+function applyPrice(price){
+  const value = Number(price);
+  if (!Number.isFinite(value) || value <= 0) return;
+  const formatted = String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' ₽';
+
+  const priceNode = document.querySelector('.pay-pill__price');
+  if (priceNode) priceNode.textContent = formatted;
+
+  const button = document.getElementById('payBtn');
+  if (button) button.setAttribute('aria-label', 'Оплатить, ' + formatted);
 }
 
 async function handlePaid(){
