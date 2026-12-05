@@ -666,6 +666,37 @@ body.no-scroll{
 }
 .state-hint[hidden]{ display: none; }
 
+/* Админка ручной выдачи доступа */
+.admin-input{
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 13px;
+  border: 1px solid rgba(92,38,52,.22);
+  border-radius: 14px;
+  background: rgba(255,255,255,.7);
+  color: #241b1f;
+  font-size: 16px;
+  font-family: inherit;
+}
+.admin-input:focus{
+  outline: 2px solid rgba(92,38,52,.35);
+  outline-offset: 1px;
+}
+.admin-actions{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.admin-actions .state-btn{ margin-top: 0; }
+.admin-actions .btn{ width: auto; margin-top: 0; padding: 12px 18px; }
+.admin-status{
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #5c2634;
+}
+
 /* Материалы (уроки) */
 .lessons-list{
   display: grid;

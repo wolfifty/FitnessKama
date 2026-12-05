@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Доступы — Fitness Kama</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="title-plate small">
+      <img src="./assets/plaska-title.png" alt="Fitness Kama" />
+    </div>
+
+    <div class="content-card">
+      <h2>Ручная выдача доступа</h2>
+      <p class="muted">Для случаев «оплатил, а доступа нет»: оплата с другого Telegram-аккаунта, сбой уведомления. Здесь же — снятие доступа при возврате.</p>
+
+      <p><strong>Telegram ID покупателя</strong></p>
+      <input class="admin-input" id="tgId" type="number" inputmode="numeric" placeholder="например, 1901586330" />
+
+      <p><strong>Секретный ключ админки</strong></p>
+      <input class="admin-input" id="token" type="password" placeholder="ADMIN_TOKEN" />
+
+      <div class="admin-actions">
+        <button class="state-btn" id="grantBtn" type="button">Выдать доступ</button>
+        <button class="btn" id="revokeBtn" type="button">Снять доступ</button>
+      </div>
+
+      <p class="admin-status muted" id="status"></p>
+    </div>
+
+    <div class="content-card">
+      <h3>Где взять Telegram ID</h3>
+      <p class="muted">Покупатель присылает скриншот чека или пишет в бот — ID видно по его сообщению. Если он открыл приложение, ID есть в базе доступов.</p>
+    </div>
+  </div>
+
+  <script>
+    const tgInput = document.getElementById('tgId');
+    const tokenInput = document.getElementById('token');
+    const status = document.getElementById('status');
+
+    try {
+      const savedToken = localStorage.getItem('admin_token');
+      if (savedToken) tokenInput.value = savedToken;
+    } catch (error) {}
+
+    async function send(action) {
+      const tgId = Number(tgInput.value);
+      const token = tokenInput.value.trim();
+      status.textContent = '';
+
+      if (!tgId) { status.textContent = 'Укажите Telegram ID.'; return; }
+      if (!token) { status.textContent = 'Укажите ключ админки.'; return; }
+
+      try { localStorage.setItem('admin_token', token); } catch (error) {}
+
+      const response = await fetch('./api/admin/access', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, action, tgId })
+      });
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok && data.ok) {
+        status.textContent = action === 'revoke'
+          ? 'Доступ снят для ' + tgId
+          : 'Доступ выдан для ' + tgId
+      } else if (response.status === 401) {
+        status.textContent = 'Неверный ключ админки.'
+      } else if (response.status === 404) {
+        status.textContent = 'Админка не настроена: не задан ADMIN_TOKEN в переменных окружения.'
+      } else {
+        status.textContent = 'Ошибка: ' + (data.error || response.status);
+      }
+    }
+
+    document.getElementById('grantBtn').addEventListener('click', () => send('grant'));
+    document.getElementById('revokeBtn').addEventListener('click', () => send('revoke'));
+  </script>
+</body>
+</html>

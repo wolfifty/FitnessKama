@@ -34,6 +34,7 @@ const routes = {
   '/api/pay': require('./api/pay.js'),
   '/api/access': require('./api/access.js'),
   '/api/yookassa/webhook': require('./api/yookassa/webhook.js'),
+  '/api/admin/access': require('./api/admin/access.js'),
   '/api/mock/pay': require('./api/mock/pay.js')
 }
 

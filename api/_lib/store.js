@@ -241,10 +241,28 @@ async function listPendingPayments(tgId, limit = 5) {
     .slice(-limit)
 }
 
+// Ручное снятие доступа (возврат, ошибочная выдача).
+async function revokeAccess(tgId) {
+  if (useUpstash()) {
+    await redis('DEL', accessKey(tgId))
+    return true
+  }
+
+  if (useSupabase()) {
+    await supabase(`access?tg_id=eq.${encodeURIComponent(tgId)}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
+    return true
+  }
+
+  const data = readFile()
+  delete data.access[String(tgId)]
+  writeFile(data)
+  return true
+}
+
 function driver() {
   if (useUpstash()) return 'upstash'
   if (useSupabase()) return 'supabase'
   return 'file'
 }
 
-module.exports = { getAccess, grantAccess, savePayment, getPayment, setPaymentStatus, listPendingPayments, driver }
+module.exports = { getAccess, grantAccess, revokeAccess, savePayment, getPayment, setPaymentStatus, listPendingPayments, driver }
