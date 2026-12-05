@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
@@ -30,8 +30,13 @@
           <img src="./assets/btn-cases.png" alt="" />
         </button>
 
-        <button class="img-btn" data-go="mini" aria-label="Мини продукт">
+        <button class="img-btn" id="miniBtn" data-go="mini" aria-label="Мини продукт">
           <img src="./assets/btn-mini.png" alt="" />
+        </button>
+
+        <button class="img-btn menu-text-btn wide" id="lessonsBtn" data-go="materials" aria-label="Мои уроки" hidden>
+          <span class="menu-text-btn__label">Мои уроки</span>
+          <span class="menu-text-btn__hint">Доступ открыт ♥︎</span>
         </button>
 
         <button class="img-btn wide" data-go="consult" aria-label="Консультация">
@@ -135,10 +140,11 @@
         <h2>FITNESS KAMA 🫦🤍</h2>
         <p class="muted">Загружаю программу…</p>
       </div>
-      <button class="pay-pill" type="button" data-pay aria-label="Оплатить, 7.900 рублей">
+      <button class="pay-pill" id="payBtn" type="button" data-pay aria-label="Оплатить, 7.900 рублей">
         <span class="pay-pill__label">Оплатить</span>
         <span class="pay-pill__price">7.900 ₽</span>
       </button>
+      <p class="pay-status" id="payStatus" role="status" hidden></p>
     </section>
 
     <!-- Материалы -->
@@ -157,7 +163,7 @@
           <h3>Первый урок <span class="heart">♥︎</span> (теория)</h3>
           <p class="lesson-sub">Разбираем анатомию женского тела ✨</p>
           <p class="lesson-desc">Лекция о том, почему важно заниматься интимной гимнастикой и какие мышцы должны включаться в работу, для достижения результатов <span class="heart">♥︎</span></p>
-          <video class="lesson-video" controls preload="metadata" playsinline src="./assets/lessons/lesson-01.mp4"></video>
+          <video class="lesson-video" controls preload="metadata" playsinline data-src="./assets/lessons/lesson-01.mp4"></video>
           <p class="lesson-soon">Видео скоро появится 🤍</p>
         </article>
 
@@ -165,7 +171,7 @@
           <h3>Первый урок продолжение <span class="heart">♥︎</span></h3>
           <p class="lesson-sub">Интимная гимнастика (практика)</p>
           <p class="lesson-desc">Учимся сокращать мышцы и чувствовать их ✨</p>
-          <video class="lesson-video" controls preload="metadata" playsinline src="./assets/lessons/lesson-02.mp4"></video>
+          <video class="lesson-video" controls preload="metadata" playsinline data-src="./assets/lessons/lesson-02.mp4"></video>
           <p class="lesson-soon">Видео скоро появится 🤍</p>
         </article>
 
@@ -173,7 +179,7 @@
           <h3>Урок два 🤍</h3>
           <p class="lesson-sub">Развитие гибкости спины и таза</p>
           <p class="lesson-desc">Готовим тело к техникам по эротичному стретчингу, мягко раскрываем таз и получаем уже подготовленную базу, для более сложных комбинаций 🤍</p>
-          <video class="lesson-video" controls preload="metadata" playsinline src="./assets/lessons/lesson-03.mp4"></video>
+          <video class="lesson-video" controls preload="metadata" playsinline data-src="./assets/lessons/lesson-03.mp4"></video>
           <p class="lesson-soon">Видео скоро появится 🤍</p>
         </article>
 
@@ -183,7 +189,7 @@
           <p class="lesson-desc">Мягкий женственный разогрев на все тело с акцентом на тазовое дно, подготавливаем себя к основной части ✨
 
 В основной части работаем над динамикой и гибкостью таза ✨ для того, чтобы в дальнейшем выполнять красиво и сексуально позы из фитнес эротики ✨</p>
-          <video class="lesson-video" controls preload="metadata" playsinline src="./assets/lessons/lesson-04.mp4"></video>
+          <video class="lesson-video" controls preload="metadata" playsinline data-src="./assets/lessons/lesson-04.mp4"></video>
           <p class="lesson-soon">Видео скоро появится 🤍</p>
         </article>
 
@@ -197,7 +203,7 @@
 ✨ В основной части подробно разбираем позицию FROG — рассмотрим её в нескольких вариациях и фрикциях, чтобы лучше почувствовать движение, контроль и пластику тела.
 
 И в завершение — мягкая растяжка 🧘‍♀️ Немного расслабимся, снимем напряжение и красиво завершим нашу тренировку <span class="heart">♥︎</span></p>
-          <video class="lesson-video" controls preload="metadata" playsinline src="./assets/lessons/lesson-05.mp4"></video>
+          <video class="lesson-video" controls preload="metadata" playsinline data-src="./assets/lessons/lesson-05.mp4"></video>
           <p class="lesson-soon">Видео скоро появится 🤍</p>
         </article>
 
@@ -205,7 +211,7 @@
           <h3>Пятый урок <span class="heart">♥︎</span></h3>
           <p class="lesson-sub">«Наездница Лайт» 🫦 в двух вариациях таза</p>
           <p class="lesson-desc">Легкий разогрев на все фигуру тела ✨ — подготовка к основной части «Наездница Лайт» 🫦 в двух вариациях таза.</p>
-          <video class="lesson-video" controls preload="metadata" playsinline src="./assets/lessons/lesson-06.mp4"></video>
+          <video class="lesson-video" controls preload="metadata" playsinline data-src="./assets/lessons/lesson-06.mp4"></video>
           <p class="lesson-soon">Видео скоро появится 🤍</p>
         </article>
       </div>
@@ -245,3 +251,4 @@
   <script src="./app.js"></script>
 </body>
 </html>
+

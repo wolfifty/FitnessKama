@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Оплата получена — Fitness Kama</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="title-plate small">
+      <img src="./assets/plaska-title.png" alt="Fitness Kama" />
+    </div>
+
+    <div class="content-card state-card">
+      <h2>Оплата получена 🩷</h2>
+      <p>Спасибо! Доступ к урокам открыт, чек придёт на указанный e-mail.</p>
+      <p class="muted">Вернитесь в приложение — на главном экране появится раздел «Мои уроки». Доступ проверяется автоматически, повторно платить не нужно.</p>
+      <a class="state-btn" id="lessonsLink" href="./">Открыть уроки →</a>
+      <p class="state-hint muted" id="tgHint" hidden>Если приложение открыто в Telegram, просто закройте эту страницу — уроки уже доступны.</p>
+    </div>
+  </div>
+
+  <script>
+    const orderId = new URLSearchParams(location.search).get('orderId') || '';
+    const link = document.getElementById('lessonsLink');
+    if (orderId) link.href = './?orderId=' + encodeURIComponent(orderId);
+    if (window.Telegram && window.Telegram.WebApp) {
+      document.getElementById('tgHint').hidden = false;
+      link.textContent = 'Вернуться в приложение';
+      link.href = './?orderId=' + encodeURIComponent(orderId);
+    }
+  </script>
+</body>
+</html>

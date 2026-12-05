@@ -1,0 +1,19 @@
+# секреты
+.env
+.env.local
+.env.*.local
+
+# локальные данные (файловое хранилище тестов)
+.data/
+
+# служебное
+node_modules/
+.vercel/
+.DS_Store
+
+# временные файлы проверок
+_shot*.png
+_preview*.html
+_probe*.html
+_check.py
+_crop.py

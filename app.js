@@ -1,5 +1,29 @@
 const tg = window.Telegram?.WebApp;
 
+/* --- Доступ к урокам ---
+   Проверка только на сервере: в браузере ничего не решается,
+   данные Telegram подписаны токеном бота. */
+
+const accessState = { ready: false, paid: false };
+
+function devTgId(){
+  const params = new URLSearchParams(location.search);
+  const fromUrl = params.get('dev_tg_id');
+  if (fromUrl) {
+    try { localStorage.setItem('dev_tg_id', fromUrl); } catch (error) {}
+    return Number(fromUrl);
+  }
+  try { return Number(localStorage.getItem('dev_tg_id')) || undefined; } catch (error) { return undefined; }
+}
+
+function apiPost(path, extra){
+  return fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ initData: tg?.initData || '', devTgId: devTgId(), ...(extra || {}) })
+  }).then((response) => response.json());
+}
+
 const CASE_TAGS = [
   { id: 'all', label: 'Все' },
   { id: 'before-after', label: 'До/после' },
@@ -47,6 +71,11 @@ let modalCaseIndex = 0;
 let modalImageIndex = 0;
 
 function show(id){
+  if (id === 'materials' && !accessState.paid) {
+    id = 'mini';
+    setPayStatus('Уроки открываются после оплаты.');
+  }
+  if (id === 'mini' && accessState.paid) id = 'home';
   closeCaseModal();
   document.querySelectorAll('.lesson-video').forEach(video => video.pause());
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -307,10 +336,112 @@ function initLessonVideos(){
   });
 }
 
+function setPayStatus(text){
+  const node = document.getElementById('payStatus');
+  if (!node) return;
+  node.textContent = text || '';
+  node.hidden = !text;
+}
+
+function applyAccess(paid){
+  accessState.paid = Boolean(paid);
+  document.body.classList.toggle('has-access', accessState.paid);
+
+  const miniBtn = document.getElementById('miniBtn');
+  const lessonsBtn = document.getElementById('lessonsBtn');
+  if (miniBtn) miniBtn.hidden = accessState.paid;
+  if (lessonsBtn) lessonsBtn.hidden = !accessState.paid;
+
+  // Видео получают адреса только после подтверждённой оплаты.
+  document.querySelectorAll('.lesson-video').forEach((video) => {
+    const src = video.dataset.src;
+    if (accessState.paid) {
+      if (src && !video.getAttribute('src')) video.setAttribute('src', src);
+    } else if (video.getAttribute('src')) {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+  });
+}
+
+async function checkAccess(orderId){
+  const data = await apiPost('./api/access', orderId ? { orderId } : undefined).catch(() => null);
+  accessState.ready = true;
+  applyAccess(Boolean(data && data.paid));
+  return data;
+}
+
+async function handlePaid(){
+  applyAccess(true);
+  show('materials');
+  setPayStatus('');
+}
+
+async function startPayment(){
+  const button = document.getElementById('payBtn');
+  if (accessState.paid) { show('materials'); return; }
+  if (button && button.disabled) return;
+  if (button) button.disabled = true;
+  setPayStatus('Создаём платёж…');
+
+  try {
+    let data = await apiPost('./api/pay');
+
+    if (data && data.error === 'email_required') {
+      const email = window.prompt('Укажите e-mail для чека', '');
+      if (!email) {
+        setPayStatus('');
+        if (button) button.disabled = false;
+        return;
+      }
+      data = await apiPost('./api/pay', { receiptEmail: email });
+    }
+
+    if (!data || !data.ok) {
+      setPayStatus(data && data.error === 'unauthorized'
+        ? 'Откройте приложение из Telegram — оплата работает только там.'
+        : 'Не удалось создать платёж. Попробуйте ещё раз.');
+      if (button) button.disabled = false;
+      return;
+    }
+
+    if (data.paid) { await handlePaid(); return; }
+
+    if (!data.confirmationUrl) {
+      setPayStatus('Платёжная система не вернула ссылку на оплату.');
+      if (button) button.disabled = false;
+      return;
+    }
+
+    setPayStatus('Открываем страницу оплаты…');
+    if (tg && typeof tg.openLink === 'function') tg.openLink(data.confirmationUrl);
+    else window.location.href = data.confirmationUrl;
+  } catch (error) {
+    setPayStatus('Ошибка сети. Попробуйте ещё раз.');
+    if (button) button.disabled = false;
+  }
+}
+
+function initAccess(){
+  const orderId = new URLSearchParams(location.search).get('orderId');
+
+  applyAccess(false);
+  checkAccess(orderId)
+    .then((data) => { if (data && data.paid) return handlePaid(); })
+    .catch(() => {});
+
+  // Вернулись из браузера оплаты — перепроверяем статус.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || accessState.paid) return;
+    checkAccess(orderId).then((data) => { if (data && data.paid) handlePaid(); }).catch(() => {});
+  });
+}
+
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-pay]')) {
     e.preventDefault();
-    show('materials');
+    startPayment();
     return;
   }
 
@@ -381,6 +512,7 @@ renderCaseFilters();
 renderCases();
 renderMiniProduct();
 initLessonVideos();
+initAccess();
 
 if (tg) {
   tg.ready();

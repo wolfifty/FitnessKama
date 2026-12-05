@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Тестовая касса — Fitness Kama</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="title-plate small">
+      <img src="./assets/plaska-title.png" alt="Fitness Kama" />
+    </div>
+
+    <div class="content-card state-card">
+      <h2>Тестовая касса</h2>
+      <p class="muted">Это заглушка вместо страницы ЮKassa. Реальные деньги не списываются — она нужна, чтобы проверить весь сценарий без ключей.</p>
+      <p class="state-amount">7 900 ₽</p>
+      <button class="state-btn" id="payBtn" type="button">Оплатить (тест)</button>
+      <button class="btn" id="cancelBtn" type="button">Отменить</button>
+      <p class="state-hint muted" id="status"></p>
+    </div>
+  </div>
+
+  <script>
+    const orderId = new URLSearchParams(location.search).get('orderId') || '';
+    const status = document.getElementById('status');
+    const payBtn = document.getElementById('payBtn');
+
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+      location.href = './';
+    });
+
+    payBtn.addEventListener('click', async () => {
+      payBtn.disabled = true;
+      status.textContent = 'Обрабатываем платёж…';
+      try {
+        const response = await fetch('./api/mock/pay', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.error || 'failed');
+        location.href = './paid.html?orderId=' + encodeURIComponent(orderId);
+      } catch (error) {
+        status.textContent = 'Не удалось имитировать оплату: ' + error.message;
+        payBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
