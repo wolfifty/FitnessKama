@@ -755,3 +755,28 @@ body.no-scroll{
 .lesson-card.is-empty .lesson-soon{
   display: block;
 }
+
+/* Юридические страницы: оферта и политика */
+.legal h2{ margin-bottom: 2px; }
+.legal h3{ margin: 18px 0 6px; font-size: 16.5px; }
+.legal p{ font-size: 15.5px; line-height: 1.55; }
+.legal ul{ margin: 8px 0 0; padding-left: 18px; }
+.legal li{ font-size: 15.5px; line-height: 1.5; margin: 6px 0; }
+.legal a{ color: #5c2634; font-weight: 700; }
+.legal-meta{ margin: 0 0 10px; font-size: 13px; opacity: .85; line-height: 1.4; }
+.legal-fill{ color: #a24a5c; font-weight: 700; }
+
+.legal-links{
+  margin: 16px 0 104px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #5c2634;
+}
+.legal-links a{
+  color: #5c2634;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(92,38,52,.4);
+  padding-bottom: 1px;
+}
+.legal-links span{ margin: 0 7px; opacity: .45; }
